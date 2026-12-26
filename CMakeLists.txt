@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.22)
+project(ABOV VERSION 0.1.0 LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+include(FetchContent)
+FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.4 GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(JUCE)
+juce_add_plugin(Abov COMPANY_NAME "gebe" PLUGIN_MANUFACTURER_CODE Gebe PLUGIN_CODE Abov
+  FORMATS VST3 PRODUCT_NAME "ABOV" VST3_CATEGORIES Fx Mastering)
+juce_add_binary_data(AbovAssets SOURCES Assets/sprites_natural.png Assets/sprites_aggressive.png)
+target_sources(Abov PRIVATE Source/Processor.cpp Source/Editor.cpp)
+target_compile_definitions(Abov PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
+target_link_libraries(Abov PRIVATE AbovAssets juce::juce_audio_utils juce::juce_dsp
+  PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+juce_add_console_app(AbovTest)
+target_sources(AbovTest PRIVATE Tests/Test.cpp Source/Processor.cpp Source/Editor.cpp)
+target_compile_definitions(AbovTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="ABOV")
+target_link_libraries(AbovTest PRIVATE AbovAssets juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
